@@ -1,0 +1,61 @@
+// -----------------------------------------------------
+// SMART FENCE POC (ESP32) 
+// Replaces Electric Fence by Detecting Animals using Sensors
+// -----------------------------------------------------
+// Components:
+// Potentiometer (VCC=3.3V, GND=GND, SIG=VP(GPIO36))
+// LED (Anode -> GPIO4 via 220Ω resistor, Cathode -> GND)
+// Buzzer (Positive -> GPIO5, Negative -> GND)
+// -----------------------------------------------------
+
+const int sensorPin = 36;  // VP pin (analog input)
+const int ledPin = 4;      // LED pin
+const int buzzerPin = 5;   // Buzzer pin
+
+// Example thresholds (adjust after testing):
+const int smallAnimal = 1200;   // e.g., rabbit
+const int mediumAnimal = 2200;  // e.g., dog
+const int largeAnimal = 3200;   // e.g., cow
+
+void setup() {
+  Serial.begin(115200);
+  pinMode(ledPin, OUTPUT);
+  pinMode(buzzerPin, OUTPUT);
+  digitalWrite(ledPin, LOW);
+  noTone(buzzerPin);
+  Serial.println("Smart Fence Activated...");
+  Serial.println("Monitoring for animal movement...");
+}
+
+void loop() {
+  int sensorValue = analogRead(sensorPin);
+  Serial.print("Sensor Reading: ");
+  Serial.println(sensorValue);
+
+  if (sensorValue < smallAnimal) {
+    // No animal detected
+    digitalWrite(ledPin, LOW);
+    noTone(buzzerPin);
+    Serial.println("🟢 Area Safe.");
+  } 
+  else if (sensorValue >= smallAnimal && sensorValue < mediumAnimal) {
+    // Small animal detected
+    digitalWrite(ledPin, HIGH);
+    tone(buzzerPin, 500);   // Low frequency
+    Serial.println("🐇 Small Animal Detected (e.g., Rabbit)");
+  } 
+  else if (sensorValue >= mediumAnimal && sensorValue < largeAnimal) {
+    // Medium animal detected
+    digitalWrite(ledPin, HIGH);
+    tone(buzzerPin, 1000);  // Medium frequency
+    Serial.println("🐕 Medium Animal Detected (e.g., Dog)");
+  } 
+  else {
+    // Large animal detected
+    digitalWrite(ledPin, HIGH);
+    tone(buzzerPin, 2000);  // High frequency alert
+    Serial.println("🐄 Large Animal Detected (e.g., Cow)");
+  }
+
+  delay(1000);
+}
